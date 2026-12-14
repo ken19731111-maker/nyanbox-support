@@ -40,7 +40,7 @@
         <p id="authSubtitle" class="text-xs text-gray-500 mt-1">物資の登録・管理を行うにはログインしてください</p>
       </div>
 
-      <div class="grid grid-cols-2 bg-gray-100 p-1 rounded-lg mb-6 text-sm font-bold">
+      <div class="hidden grid grid-cols-2 bg-gray-100 p-1 rounded-lg mb-6 text-sm font-bold">
         <button type="button" id="tabLogin" class="py-2 rounded-md bg-white text-amber-800 shadow-sm transition">
           ログイン
         </button>
@@ -52,7 +52,14 @@
       <!-- 招待URL（?org=slug）で開かれた時だけ表示するバナー -->
       <div id="inviteBanner" class="hidden mb-5 text-sm rounded-lg p-3.5 border"></div>
 
-      <form id="authForm" class="space-y-4">
+      <!-- 共通ログインページ（5サイト共通）へ誘導 -->
+      <button type="button" id="commonLoginBtn"
+        class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-lg transition shadow-sm">
+        共通ページでログイン／新規登録
+      </button>
+      <p class="text-[.72rem] text-stone-500 mt-3 leading-relaxed">ログインが共通ページになりました。パスワードは今まで通りです。新規登録の方も、共通ページで登録したあとこちらに戻ってきます。</p>
+
+      <form id="authForm" class="hidden space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">メールアドレス</label>
           <input type="email" id="authEmail" name="email" required autocomplete="email" placeholder="staff@example.com"
@@ -74,10 +81,10 @@
         </button>
       </form>
 
-      <button type="button" id="forgotPasswordBtn" class="w-full text-center text-xs text-amber-700 hover:underline mt-4">
+      <button type="button" id="forgotPasswordBtn" class="hidden w-full text-center text-xs text-amber-700 hover:underline mt-4">
         パスワードを忘れた方はこちら
       </button>
-      <p class="text-[.72rem] text-stone-500 mt-3 leading-relaxed">※ アカウント（メール・パスワード）は4サイト共通です。パスワード保存アプリでは、最初に登録したサイトの保存内容を選んで入力してください。</p>
+      <p class="text-[.72rem] text-stone-500 mt-3 leading-relaxed">※ アカウント（メール・パスワード）は5サイト共通です。</p>
     </div>
 
     <!-- ==========================================
@@ -520,9 +527,29 @@ let isSignupMode = false;
       document.querySelectorAll('.org-required').forEach(el => el.classList.remove('hidden'));
     }
 
+    // 共通ログインページへ誘導（招待URLの ?org=slug は戻り先URLに含めて保持する）
+    function goCommonLogin() {
+      let slug = new URLSearchParams(window.location.search).get('org');
+      if (!slug) { try { slug = localStorage.getItem('nekonote_invite_slug'); } catch (e) {} }
+      const back = 'https://nyanbox-support.pages.dev/' + (slug ? '?org=' + encodeURIComponent(slug) : '');
+      window.location.href = 'https://nyanstagram.pages.dev/login.html?back=' + encodeURIComponent(back);
+    }
+    document.getElementById('commonLoginBtn').addEventListener('click', goCommonLogin);
+
     // 認証状態監視
     async function checkAuthState() {
       inviteReady = resolveInvite();
+      // 共通ログインページから戻ったときのハッシュトークンでセッション確立
+      // （パスワード再設定リンク type=recovery のときは既存の再設定フォーム処理に任せる）
+      if (window.location.hash.includes('access_token=') && !window.location.hash.includes('type=recovery')) {
+        const h = new URLSearchParams(window.location.hash.slice(1));
+        const accessToken = h.get('access_token');
+        const refreshToken = h.get('refresh_token');
+        if (accessToken && refreshToken) {
+          const { error } = await supabaseClient.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+          if (!error) history.replaceState({}, document.title, window.location.pathname + window.location.search);
+        }
+      }
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (window.location.hash.includes('type=recovery')) {
         // リセットリンクから戻った直後はダッシュボードを出さず、再設定フォームを出す
@@ -621,9 +648,11 @@ let isSignupMode = false;
       window.location.href = window.location.origin + '/';
     });
 
-    // ログイン・新規登録処理
+    // ログイン・新規登録処理（共通ログインページへ誘導。旧フォームは非表示）
     authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      goCommonLogin();
+      return;
       authError.classList.add('hidden');
       authSuccess.classList.add('hidden');
 
