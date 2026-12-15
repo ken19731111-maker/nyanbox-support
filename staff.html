@@ -531,7 +531,7 @@ let isSignupMode = false;
     function goCommonLogin() {
       let slug = new URLSearchParams(window.location.search).get('org');
       if (!slug) { try { slug = localStorage.getItem('nekonote_invite_slug'); } catch (e) {} }
-      const back = 'https://nyanbox-support.pages.dev/' + (slug ? '?org=' + encodeURIComponent(slug) : '');
+      const back = 'https://nyanbox-support.pages.dev/staff.html' + (slug ? '?org=' + encodeURIComponent(slug) : '');
       window.location.href = 'https://nyanstagram.pages.dev/login.html?back=' + encodeURIComponent(back);
     }
     document.getElementById('commonLoginBtn').addEventListener('click', goCommonLogin);

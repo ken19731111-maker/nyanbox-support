@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>にゃんボックス - 保護猫たちへの物資支援リスト</title>
+  <script>
+    // 旧招待リンク（/?org=<slug>）はスタッフ画面へ。公開絞り込みの ?org=<団体ID(UUID)> はそのまま表示する
+    (function(){var o=new URLSearchParams(location.search).get('org');if(o&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(o)){location.replace('staff.html?org='+encodeURIComponent(o));}})();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
@@ -20,7 +24,7 @@
           <p class="text-[11px] text-gray-500">保護猫たちのために、必要なものを必要な分だけ</p>
         </div>
       </div>
-      <a href="nekonote.html" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3.5 py-2 rounded-full transition">
+      <a href="staff.html" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3.5 py-2 rounded-full transition">
         団体スタッフ管理 →
       </a>
     </div>
