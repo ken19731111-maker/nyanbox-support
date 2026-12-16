@@ -1247,5 +1247,57 @@ let isSignupMode = false;
       m.classList.remove('flex');
     }
   </script>
+<!-- 困ったボタン FAQ 支援者用/団体用 (2026-12-16, AIなし) -->
+<style>
+#faqBtn{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:6px;background:#f59e0b;color:#fff;border:none;border-radius:999px;padding:8px 14px 8px 8px;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#faqBtn .cat{font-size:26px;line-height:1;background:#fff;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+#faqPanel{position:fixed;right:12px;bottom:76px;z-index:9999;width:min(92vw,360px);max-height:72vh;background:#fff;border-radius:18px;box-shadow:0 10px 32px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden;font-family:sans-serif}
+#faqPanel.open{display:flex}
+#faqHead{background:#fff7ed;padding:12px 14px;font-weight:800;color:#9a3412;display:flex;justify-content:space-between;align-items:center}
+#faqTabs{display:flex;gap:8px;padding:10px 12px 0}
+.faqTab{flex:1;border:1px solid #fed7aa;background:#fff;color:#9a3412;border-radius:999px;padding:8px;font-size:13.5px;font-weight:800;cursor:pointer}
+.faqTab.active{background:#f59e0b;color:#fff;border-color:#f59e0b}
+#faqSearch{margin:10px 12px 4px;padding:9px 12px;border:1px solid #e7e5e4;border-radius:999px;font-size:14px;width:calc(100% - 24px);box-sizing:border-box}
+#faqList{overflow-y:auto;padding:8px 12px 14px}
+.faqQ{display:block;width:100%;text-align:left;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;font-weight:700;color:#44403c;cursor:pointer}
+.faqA{display:none;background:#fafaf9;border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:13.5px;line-height:1.7;color:#44403c}
+.faqA.open{display:block}
+.faqA a{color:#ea580c;font-weight:700}
+#faqFoot{padding:10px 14px;border-top:1px solid #f5f5f4;font-size:12.5px;color:#78716c;line-height:1.6}
+</style>
+<button id="faqBtn" aria-label="困ったときの案内"><span class="cat">🐱</span>困った？</button>
+<div id="faqPanel" role="dialog" aria-label="よくある質問">
+  <div id="faqHead"><span>🐱 にゃんコンシェルジュ</span><button id="faqClose" style="border:none;background:none;font-size:18px;cursor:pointer">✕</button></div>
+  <div id="faqTabs"><button class="faqTab" data-tab="supporter">支援者用</button><button class="faqTab" data-tab="org">団体用</button></div>
+  <input id="faqSearch" type="search" placeholder="キーワードで探す（例：ログイン）">
+  <div id="faqList"></div>
+  <div id="faqFoot">答えが見つからないときは、運営へメール（ken.c.1173.surf@gmail.com）か、LINE公式「管理人」へどうぞ。</div>
+</div>
+<script>
+(function(){
+var FAQ={"supporter": [["にゃんボックスって何？", "保護ねこ団体が「今ほしい物資」を載せる、物資支援のリストです。ほしいものを見て、そのまま購入・送付して応援できます。"], ["見るだけでも使える？登録は必要？", "公開ページは登録なしで見られます。物資を送るのにも登録は不要です。"], ["物資を送るには？", "ほしい物資のカードにあるAmazon・楽天の検索リンクから商品を探して購入し、団体の送り先へ送ってください。"], ["送り先住所はどこ？", "団体のページに送り先が表示されます。「住所をコピー」ボタンでコピーして、購入サイトの配送先に貼り付けると便利です。"], ["🚨SOSって何？", "急いで必要な物資の目印です。SOSの物資から優先して送ると、団体がとても助かります。"], ["ほしい物資を探したい", "公開ページの検索・絞り込み（SOSだけ表示など）で、団体や物資を探せます。"], ["お礼メッセージを見たい", "「サンクス」ページで、支援へのお礼メッセージが見られます。"], ["シェアして応援したい", "公開ページのシェア（X・LINE）やリンクのコピーで、ほしい物資を広められます。"], ["支援金でも応援したい", "<a href='https://rescue-cat-app.pages.dev/' target='_blank' rel='noopener'>RescuCat</a>で推しネコを選んで支援できます。里親応募もRescuCatからどうぞ。"], ["他のサイトは何があるの？", "RescuCat（支援金・里親）、にゃんボックス（物資）、にゃんスタグラム（投稿の入口）、譲渡会カレンダー（譲渡会の日程）、RescueOps（団体・猫の登録管理）です。ログインは全部共通です。"]], "org": [["ログイン・新規登録の方法は？", "共通ログインページでメールアドレスとパスワードで登録し、確認メールを開くと完了です。アカウントは5サイト共通で、パスワード変更・再設定も全サイトに反映されます。<br><a href='https://nyanstagram.pages.dev/login.html' target='_blank' rel='noopener'>共通ログインページへ</a>"], ["LINE連携はどうやるの？", "①共通ログインページでログイン ②表示される連携コードを確認 ③「LINE連携（LINEで送る）」ボタンを押すとLINEが開くので、そのまま送信。コードは30分有効・1回だけ使えます。連携しておくと、里親応募などの通知がLINEに届きます。"], ["団体スタッフ画面はどこ？", "<a href='staff.html'>スタッフ画面（staff.html）</a>です。トップページは支援者向けの公開ページになりました。ブックマークはスタッフ画面側でお願いします。"], ["団体として使い始めるには？", "にゃんボックスは招待制です。運営から届いた招待URL（?org=団体名）からログイン・新規登録すると、その団体と紐付きます。招待が届いていない場合は運営へご連絡ください。"], ["ほしい物資を登録したい", "スタッフ画面でログインし、ほしい物資を登録してください。登録すると公開ページに反映されます。対象の猫を指定することもできます。"], ["物資の内容を直したい・募集を終えたい", "スタッフ画面の物資一覧から編集できます。集まった物資は募集終了にすると、支援者が迷いません。"], ["送り先や団体情報を変えたい", "スタッフ画面の団体プロフィールから変更できます。送り先住所は支援者が購入時に使うので、正確な入力をお願いします。"], ["お礼メッセージを載せたい", "支援を受けたら「サンクス」へのお礼投稿がおすすめです。お礼が見えると、次の支援にもつながります。"], ["猫の登録はどこで？", "猫や団体の基本登録はRescueOpsが入口です。登録した猫は、にゃんボックスの物資の対象にも指定できます。"], ["他のサイトは何があるの？", "RescuCat（支援金・里親）、にゃんボックス（物資）、にゃんスタグラム（投稿の入口）、譲渡会カレンダー（譲渡会の日程）、RescueOps（団体・猫の登録管理）です。ログインは全部共通です。"]]};
+var tab="org";
+var list=document.getElementById('faqList');
+function render(q){
+  list.innerHTML='';var n=0;
+  FAQ[tab].forEach(function(item){
+    if(q && (item[0]+item[1]).indexOf(q)===-1) return;
+    n++;
+    var b=document.createElement('button');b.className='faqQ';b.textContent='Q. '+item[0];
+    var a=document.createElement('div');a.className='faqA';a.innerHTML=item[1];
+    b.onclick=function(){a.classList.toggle('open');};
+    list.appendChild(b);list.appendChild(a);
+  });
+  if(!n) list.innerHTML='<p style="font-size:13px;color:#78716c;padding:8px 2px">見つかりませんでした。別の言葉で探すか、下の連絡先へどうぞ。</p>';
+}
+function setTab(t){tab=t;document.querySelectorAll('.faqTab').forEach(function(el){el.classList.toggle('active',el.dataset.tab===t);});render(document.getElementById('faqSearch').value.trim());}
+document.querySelectorAll('.faqTab').forEach(function(el){el.onclick=function(){setTab(el.dataset.tab);};});
+setTab(tab);
+document.getElementById('faqSearch').addEventListener('input',function(e){render(e.target.value.trim());});
+var panel=document.getElementById('faqPanel');
+document.getElementById('faqBtn').onclick=function(){panel.classList.toggle('open');};
+document.getElementById('faqClose').onclick=function(){panel.classList.remove('open');};
+})();
+</script>
 </body>
 </html>
